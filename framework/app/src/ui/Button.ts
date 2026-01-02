@@ -10,12 +10,14 @@ interface ButtonOptions {
 }
 
 export class Button {
-    private background!: Phaser.GameObjects.Rectangle;
-    private text!: Phaser.GameObjects.Text;
+    public background!: Phaser.GameObjects.Rectangle;
+    public text!: Phaser.GameObjects.Text;
     private scene: Phaser.Scene;
     private defaultScale: number = 1;
     private hoverScale: number = 1.05;
     private pressedScale: number = 0.95;
+    private clickCallback?: () => void;
+    private isDisabled: boolean = false;
 
     constructor(
         scene: Phaser.Scene,
@@ -50,6 +52,7 @@ export class Button {
         });
         this.text.setOrigin(0.5);
         this.text.setDepth(1); // Make sure text is above rectangle
+        // Text is not interactive by default, so clicks will pass through to the rectangle
 
         // Make background interactive
         this.background.on('pointerover', () => {
@@ -73,6 +76,8 @@ export class Button {
         });
 
         this.background.on('pointerdown', () => {
+            if (this.isDisabled) return;
+            
             this.scene.tweens.add({
                 targets: [this.background, this.text],
                 scaleX: this.pressedScale,
@@ -80,6 +85,11 @@ export class Button {
                 duration: 50,
                 ease: 'Power2'
             });
+            
+            // Call the click callback if set
+            if (this.clickCallback) {
+                this.clickCallback();
+            }
         });
 
         this.background.on('pointerup', () => {
@@ -96,10 +106,24 @@ export class Button {
     // Event emitter methods for compatibility
     on(event: string, callback: () => void) {
         if (event === 'pointerdown') {
-            this.background.on('pointerdown', () => {
-                callback();
-            });
+            this.clickCallback = callback;
         }
+    }
+
+    // Method to disable the button
+    disable() {
+        this.isDisabled = true;
+        this.background.disableInteractive();
+        this.background.setAlpha(0.5);
+        this.text.setAlpha(0.5);
+    }
+
+    // Method to enable the button
+    enable() {
+        this.isDisabled = false;
+        this.background.setInteractive({ useHandCursor: true });
+        this.background.setAlpha(1);
+        this.text.setAlpha(1);
     }
 
     // Method to destroy the button

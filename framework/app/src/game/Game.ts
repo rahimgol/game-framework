@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { GameConfig } from './GameConfig';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
-import { PlayScene } from './scenes/PlayScene';
+import { SetupScene } from './scenes/SetupScene';
+import { GameScene } from './scenes/GameScene';
 
 // Set up scenes
-GameConfig.scene = [BootScene, MenuScene, PlayScene];
+GameConfig.scene = [BootScene, MenuScene, SetupScene, GameScene];
 
 // Initialize the game
 const container = document.getElementById('game-container');
